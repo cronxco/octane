@@ -1,0 +1,37 @@
+name: Validate runtime image
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Build locally without publishing
+        run: docker build --pull -t octane:pr-smoke .
+      - name: Verify Spark runtime tools and extensions
+        run: |
+          docker run --rm --entrypoint php octane:pr-smoke -r '
+            if (PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 5) {
+              fwrite(STDERR, "Unexpected PHP version: ".PHP_VERSION.PHP_EOL);
+              exit(1);
+            }
+            foreach (["pdo_pgsql", "pgsql", "redis", "Zend OPcache", "pcntl", "intl", "zip", "bcmath", "mbstring", "exif", "gd"] as $extension) {
+              if (!extension_loaded($extension)) {
+                fwrite(STDERR, "Missing extension: ".$extension.PHP_EOL);
+                exit(1);
+              }
+            }
+            echo PHP_VERSION.PHP_EOL;
+          '
+          docker run --rm --entrypoint composer octane:pr-smoke --version
+          docker run --rm --entrypoint npm octane:pr-smoke --version
+          docker run --rm --entrypoint frankenphp octane:pr-smoke version

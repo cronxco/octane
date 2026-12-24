@@ -1,5 +1,5 @@
 # Keep PHP on 8.5 even when the upstream php8 tag changes minor versions.
-FROM dunglas/frankenphp:1.14.1-php8.5-alpine@sha256:8870212ca8490c94509d5410f6bd7414298234b515b13d5bf68eb0f09a742414 AS base
+FROM dunglas/frankenphp:1.14.3-php8.5-alpine@sha256:8b15993933947cce4fa9dc1f071f4c97cb58642d5ec7dd72ff8145330ca41dc6 AS base
 
 # Install system dependencies
 RUN apk add --no-cache \
